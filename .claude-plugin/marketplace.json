@@ -1,0 +1,16 @@
+{
+  "name": "qa-agent",
+  "description": "A QA agent for Claude Code: verifies fixes on the live product, reproduces reported bugs, and posts the verdict on the ticket.",
+  "owner": {
+    "name": "weekendgoals"
+  },
+  "plugins": [
+    {
+      "name": "qa",
+      "source": "./plugins/qa",
+      "description": "Verifies fixes and reproduces bugs on the live product, has a separate agent judge the evidence, and posts the verdict on the ticket. Never changes product code.",
+      "category": "testing",
+      "keywords": ["qa", "verification", "playwright", "bugs", "reproduce"]
+    }
+  ]
+}

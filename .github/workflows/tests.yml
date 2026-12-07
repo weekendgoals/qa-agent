@@ -1,0 +1,21 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: syntax checks
+        run: for f in scripts/*.mjs; do node --check "$f"; done; bash -n scripts/cloud-setup.sh
+      - name: tests
+        run: node --test scripts/*.test.mjs
