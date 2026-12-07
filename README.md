@@ -15,3 +15,7 @@ claude plugin install qa@qa-agent
 Then, in your product's repository, `/qa:setup new` asks about the product
 and drafts its profile in `.qa/profiles/<product>.md`. The plugin's own
 [README](plugins/qa/README.md) is the manual.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

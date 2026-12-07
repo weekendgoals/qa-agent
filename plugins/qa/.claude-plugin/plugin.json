@@ -6,5 +6,11 @@
   "author": {
     "name": "weekendgoals"
   },
-  "keywords": ["qa", "verification", "playwright", "bugs"]
+  "license": "MIT",
+  "keywords": [
+    "qa",
+    "verification",
+    "playwright",
+    "bugs"
+  ]
 }
