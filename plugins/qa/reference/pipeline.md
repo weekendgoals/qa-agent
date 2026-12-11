@@ -149,6 +149,24 @@ their rules are at the top of `ROOT/scripts/plan-check.mjs`.
   the thing reads as before is a good place for it). A write that would send
   e-mail, file something that cannot be removed, or break the profile's
   rules stays in `notCovered`.
+- For a `browser` claim, confirm from the page's source (the component that
+  renders that screen) that the screen shows the deciding field. If it does
+  not, and an API response the page reads does, check it there (layer
+  `api`, or a plan with both) instead of writing a claim the screen cannot
+  show. For example, a ticket asks whether each line of a report names its
+  sources, while the report screen shows no sources and the report's API
+  response does. When the ticket says the screen itself must show the
+  field, keep that browser check: the API check is extra evidence, not a
+  stand-in, and a screen that does not show it fails the check.
+- A claim about completeness ("every X", "no Y anywhere") needs the full
+  list it is measured against in the evidence: add the request or page
+  that gives that list. "The status list covers every product" needs the
+  list of products too.
+- Before calling a check "needs setup", look in the standing setup and the
+  existing fixtures (the profile's fixtures file and the setup adapter's
+  `list`) for data that already meets the precondition, such as open orders
+  in a store that has the needed configuration. Use it if it is there.
+  "Needs setup" names what was looked for and not found.
 - `reloadSensitive` is true when the bug only shows on a page that has not
   been reloaded; the driver then never reloads once it is there.
 - A ticket with no checkable claim gets no invented one: INCONCLUSIVE,
@@ -284,6 +302,15 @@ the proposed move. **Post that comment as printed.** Do not rewrite it.
 |---|---|
 | verify | VERIFIED: every check passed and the regression check passed. REOPENED: a check failed, on evidence. INCONCLUSIVE: anything else. |
 | reproduce | REPRODUCED: the reported problem showed, on evidence. NOT REPRODUCED: the place was reached and the problem did not show. INCONCLUSIVE: the place was not reached. |
+
+Before a REOPENED, read the history of the files behind the failing screen
+or endpoint since the fix merged (`git log <fix merge>..<target commit> --
+<those paths>`). If a later merged change deliberately changed or removed
+what the check expects, the verdict is INCONCLUSIVE with the reason
+"superseded by <commit> (<ticket or PR, if it names one>): <what changed>",
+so a person decides, and nothing is moved. For example, a check that an
+"Edit" button is in one section fails because a later ticket moved that
+button to a section of its own.
 
 ## 9. Write to the tracker
 
