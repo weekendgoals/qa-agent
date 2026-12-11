@@ -169,9 +169,13 @@ their rules are at the top of `ROOT/scripts/plan-check.mjs`.
   "Needs setup" names what was looked for and not found.
 - A precondition that is a state the run may set (on a record the
   profile's fixtures allow edits on) is set by the plan's `precondition`
-  steps, not assumed: write the steps that put it there, and a first check
-  that it holds before the change under test. Leave it out only when the
-  fixtures record that it is already there. For example, a ticket about
+  steps, not assumed: write the steps that put it there, and, last, a step
+  that confirms it is there. That confirmation is a precondition step,
+  never one of the `checks`: a state that does not hold is a blocked
+  precondition (re-plan once, then INCONCLUSIVE; step 6), never a failed
+  check, so it cannot reopen the ticket. Only claims about the change
+  decide REOPENED. Leave the steps out only when the fixtures record that
+  the state is already there. For example, a ticket about
   removing a field that another field depends on needs that dependency
   added first; removing the field when it was never there shows nothing.
 - `reloadSensitive` is true when the bug only shows on a page that has not

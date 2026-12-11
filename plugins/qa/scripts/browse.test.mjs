@@ -57,8 +57,9 @@ for (const [why, file] of [
 // sends DELETE /api/session, answered with the given status: at once, at the
 // next wait (late), or never (status null). A control named "Missing" is not
 // there. With stray, an answer 500 to a POST the journey sent earlier arrives
-// first. The browser records when it was closed.
-function fakeChromium({ status = 200, late = false, stray = false } = {}) {
+// first. The browser records when it was closed. Every page shows snapshot,
+// and its screenshot holds the same text.
+function fakeChromium({ status = 200, late = false, stray = false, snapshot = '- main' } = {}) {
   const done = []
   const handlers = {}
   const later = []
@@ -89,8 +90,8 @@ function fakeChromium({ status = 200, late = false, stray = false } = {}) {
         },
       }),
     }),
-    locator: () => ({ ariaSnapshot: async () => '- main' }),
-    screenshot: async () => {},
+    locator: () => ({ ariaSnapshot: async () => snapshot }),
+    screenshot: async ({ path }) => writeFileSync(path, snapshot),
     waitForTimeout: async () => { later.splice(0).forEach((answer) => answer()) },
   }
   return { done, chromium: { launch: async () => ({ newPage: async () => page, close: async () => { done.push('close') } }) } }
@@ -144,13 +145,19 @@ test('a journey that signs in without sign-out steps is refused before the brows
 test('a journey run again keeps the evidence the first run saved', async () => {
   const out = join(runFolder(), 'evidence')
   const exitCode = process.exitCode
-  for (const last of ['Open', 'Missing', 'Missing']) {
+  for (const [attempt, last] of [[1, 'Open'], [2, 'Missing'], [3, 'Missing']]) {
     const journey = { steps: [{ goto: 'https://console.example.test/' }, { save: 'c1' }, { click: { role: 'button', name: last } }] }
-    await runJourney(journey, out, fakeChromium().chromium)
+    await runJourney(journey, out, fakeChromium({ snapshot: `- attempt ${attempt}` }).chromium)
   }
   process.exitCode = exitCode
-  for (const kept of ['earlier/1/c1-page.md', 'earlier/1/c1-console.md', 'earlier/2/c1-page.md', 'earlier/3/blocked-step-3.md', 'c1-page.md', 'blocked-step-3.md']) {
-    assert.ok(existsSync(join(out, kept)), `${kept} is missing`)
+  for (const [file, attempt] of [
+    ['earlier/1/c1-page.md', 1], ['earlier/1/c1-page.png', 1], ['earlier/2/c1-page.md', 2], ['earlier/2/c1-page.png', 2],
+    ['earlier/3/blocked-step-3.md', 2], ['earlier/3/blocked-step-3.png', 2],
+    ['c1-page.md', 3], ['c1-page.png', 3], ['blocked-step-3.md', 3], ['blocked-step-3.png', 3],
+  ]) {
+    assert.ok(existsSync(join(out, file)), `${file} is missing`)
+    assert.match(readFileSync(join(out, file), 'utf8'), new RegExp(`- attempt ${attempt}`), `${file} is not attempt ${attempt}'s`)
   }
-  assert.match(readFileSync(join(out, 'steps.md'), 'utf8'), /kept the earlier c1-page.md, c1-console.md in earlier\/1\//)
+  assert.ok(existsSync(join(out, 'earlier/1/c1-console.md')))
+  assert.match(readFileSync(join(out, 'steps.md'), 'utf8'), /kept the earlier c1-page.md, c1-page.png, c1-console.md in earlier\/1\//)
 })

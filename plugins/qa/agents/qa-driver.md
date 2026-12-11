@@ -88,7 +88,10 @@ stop.
 
 1. Do the precondition steps in order. Prefer the fastest honest route: the
    API or a seed command for setup the bug is not about, the browser for
-   what the bug is about.
+   what the bug is about. A step that confirms a state ("the dependency
+   shows on the field") and does not find it is blocked: save what the
+   screen shows as `blocked-<step>` and stop there, as below; never save it
+   as a check's evidence.
 2. One action at a time: wait for each to finish and read the result back
    (the field holds the value, the row appeared) before the next.
 3. At each check's `where`, save evidence **before** doing anything else:
