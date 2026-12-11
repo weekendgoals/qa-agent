@@ -167,6 +167,13 @@ their rules are at the top of `ROOT/scripts/plan-check.mjs`.
   `list`) for data that already meets the precondition, such as open orders
   in a store that has the needed configuration. Use it if it is there.
   "Needs setup" names what was looked for and not found.
+- A precondition that is a state the run may set (on a record the
+  profile's fixtures allow edits on) is set by the plan's `precondition`
+  steps, not assumed: write the steps that put it there, and a first check
+  that it holds before the change under test. Leave it out only when the
+  fixtures record that it is already there. For example, a ticket about
+  removing a field that another field depends on needs that dependency
+  added first; removing the field when it was never there shows nothing.
 - `reloadSensitive` is true when the bug only shows on a page that has not
   been reloaded; the driver then never reloads once it is there.
 - A ticket with no checkable claim gets no invented one: INCONCLUSIVE,
@@ -296,7 +303,11 @@ node "$ROOT/scripts/verdict.mjs" <run>/verdict.json
 ```
 
 It refuses a verdict the results do not support and prints the comment and
-the proposed move. **Post that comment as printed.** Do not rewrite it.
+the proposed move. **Post that comment as printed.** Do not rewrite it,
+and do not add, drop or change a line, not even a useful one (a record
+number, a note for a person): put it in `verdict.json` (`alsoSeen`,
+`notCovered`, `reason` or `setup`), run `verdict.mjs` again, and post what
+it prints then.
 
 | Mode | Verdicts |
 |---|---|

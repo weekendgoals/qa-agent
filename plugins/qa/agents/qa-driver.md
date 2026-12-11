@@ -56,6 +56,16 @@ stop.
 
 - Edit, create or delete a file outside the evidence folder. No `git`
   command that writes, no `gh`, no package manager, no deploy.
+- Delete, move, rename or edit a file in the evidence folder, once saved:
+  the `blocked-` files of an attempt you then retried and the pages you
+  saved while finding the way stay, so the judge sees every attempt. Never
+  copy one check's files as another's: each check is saved by its own
+  `save` step (two `save` steps in a row on the same page are fine). The
+  browser helper moves files it would overwrite to `earlier/<k>/`.
+- Run a journey again when it filed, sent or created something, just to
+  save one more check: that files it a second time, and the page is no
+  longer the one the first check saw. Put every check that page serves in
+  the one journey.
 - Touch data the run did not create. Before changing or deleting anything,
   it must be something an earlier step of yours made; record its id when you
   make it.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -139,4 +139,18 @@ test('a journey that signs in without sign-out steps is refused before the brows
   const journey = { steps: [{ fill: { label: 'Password' }, env: 'DEMO_PASSWORD' }] }
   await assert.rejects(runJourney(journey, join(runFolder(), 'evidence'), chromium), /signs in .* has no "signOut" steps/)
   assert.deepEqual(done, [])
+})
+
+test('a journey run again keeps the evidence the first run saved', async () => {
+  const out = join(runFolder(), 'evidence')
+  const exitCode = process.exitCode
+  for (const last of ['Open', 'Missing', 'Missing']) {
+    const journey = { steps: [{ goto: 'https://console.example.test/' }, { save: 'c1' }, { click: { role: 'button', name: last } }] }
+    await runJourney(journey, out, fakeChromium().chromium)
+  }
+  process.exitCode = exitCode
+  for (const kept of ['earlier/1/c1-page.md', 'earlier/1/c1-console.md', 'earlier/2/c1-page.md', 'earlier/3/blocked-step-3.md', 'c1-page.md', 'blocked-step-3.md']) {
+    assert.ok(existsSync(join(out, kept)), `${kept} is missing`)
+  }
+  assert.match(readFileSync(join(out, 'steps.md'), 'utf8'), /kept the earlier c1-page.md, c1-console.md in earlier\/1\//)
 })
