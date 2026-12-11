@@ -77,7 +77,7 @@ If any of items 1 to 3 fails: write nothing to the tracker, and end with one lin
 
 1. Give **every** ticket that is ready to test one reason, as step 3 of `ROOT/skills/queue/SKILL.md` says. Read each ticket's description and history, not only its title. Write the full table to `queue.md` in your scratch folder.
 2. Skip a ticket that already has a verdict and is unchanged since (reason: "already verdicted, unchanged since").
-3. Verify at most 6 tickets per run: the **testable** ones first, highest priority first, then the longest waiting; then, if time allows, **one** "can set up" ticket. One ticket at a time, start to finish (plan, setup if any, the shape check, driver, judge, verdict.mjs, write, sign out). Never more than one session open on the target; sign every session out whatever happens.
+3. Verify 6 tickets per run: the **testable** ones first, highest priority first, then the longest waiting; then, if fewer than 6 were taken and time allows, **one** "can set up" ticket. Six is the target, not a ceiling to stay well under: after each ticket, take the next one. Stop taking tickets only when 6 are done, when no testable or "can set up" ticket is left, or at the 45-minute mark. A ticket that needs a new plan, more reading or a slow step is not a reason to stop: there is time for it, and a ticket left for the next run waits until then. If you end with fewer than 6, the summary names which of those three reasons ended the run. One ticket at a time, start to finish (plan, setup if any, the shape check, driver, judge, verdict.mjs, write, sign out). Never more than one session open on the target; sign every session out whatever happens.
 
 ## Rules that override everything
 
