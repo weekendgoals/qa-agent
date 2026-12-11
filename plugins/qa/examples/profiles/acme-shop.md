@@ -56,8 +56,10 @@ comment starts `QA verdict` and nothing but comments followed it.
 - Account: `ACME_EMAIL` / `ACME_PASSWORD` from
   `~/.config/qa-agent/acme-shop.env` (in a cloud run, environment
   variables). Read them into shell variables; never print them.
-- Signing in: `/login`, fields "Email" and "Password", button "Sign in";
-  "Sign out" in the account menu. Sign every session out.
+- Signing in: `/login`, fields "Email" and "Password", button "Sign in".
+  Sign every session out. A browser journey signs out in `signOut`: open
+  `/account`, click the button "Account menu", the menu item "Sign out",
+  and wait for the field "Email".
 - The test store "QA Store" only.
 
 #### Request shapes
