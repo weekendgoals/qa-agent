@@ -54,7 +54,10 @@ only when the person asks.
   come as environment variables. Read them into shell variables and never
   print them.
 - Signing in: the page or request, the field names, how to sign out. Sign
-  every session out, whatever happened.
+  every session out, whatever happened. For the browser helper, write the
+  sign-out as steps (open a page that has the menu, click the menu, click
+  "Sign out", wait for the sign-in field): each journey that signs in
+  carries them as its `signOut` list.
 - Second factor: none / authenticator app (`CODE=$(node "$ROOT/scripts/totp.mjs" <PREFIX>_TOTP_SECRET)`,
   then fill it like any secret) / a person signs in (unattended runs cannot
   reach this target).

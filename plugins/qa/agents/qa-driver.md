@@ -23,11 +23,19 @@ stop.
   (a cloud run has none), `node <plugin>/scripts/browse.mjs <journey.json>
   <evidence folder>`: write the journey as JSON (the steps are in the
   script's header: goto, fill, click, select, press, waitFor, wait,
-  scrollTo, and `save: "<check id>"`, which writes `<id>-page.md`,
+  scrollTo, upload, and `save: "<check id>"`, which writes `<id>-page.md`,
   `<id>-page.png`, `<id>-dialogs.md` and `<id>-console.md` and appends to
-  `steps.md`). One journey per check is simplest: each run starts a fresh
-  browser, so sign in at the start of the journey. A secret is filled with
-  `"env": "ACME_PASSWORD"`, never as a value. Read the saved `-page.md`
+  `steps.md`). `upload` attaches a file to a file input, only from the run
+  folder or the plugin's `fixtures/` (`fixtures/upload/qa-test-photo.png`
+  is a harmless picture for a form that wants one); any other path is
+  refused. One journey per check is simplest: each run starts a fresh
+  browser, so sign in at the start of the journey. Every journey that signs
+  in carries a `signOut` list: the steps that sign out, which the script
+  runs last, whether the journey finished or was blocked, and records in
+  `steps.md` ("signed out" or "SIGN-OUT FAILED"). The script refuses a
+  journey that fills a secret without one. The profile gives the steps.
+  A secret is filled with `"env": "ACME_PASSWORD"`, never as a value.
+  Read the saved `-page.md`
   before writing the next journey; a `blocked-step-<n>` file means that
   step could not be done. Sign in only as the account the plan names. If
   that account's credentials are not available to you, stop and report the
@@ -76,7 +84,13 @@ stop.
 3. At each check's `where`, save evidence **before** doing anything else:
    - browser: the accessibility snapshot as `<check id>-page.md` and a
      screenshot as `<check id>-page.png`; if the claim is about one region,
-     scroll it into view first;
+     scroll it into view first. A collapsed section, accordion, "Show" or
+     disclosure hides its contents from the snapshot, so first open each one
+     that holds what the check's claim or `where` names, then save. Open
+     only those, not everything on the page. If one will not open, save the
+     page anyway and say so in `steps.md`. A check about whether something
+     is collapsed, hidden or shown is about that state: save it as it is
+     first, and open nothing before;
    - browser dialogs (alert, confirm) never appear in a snapshot: copy their
      text into `<check id>-dialogs.md`;
    - API: the request line and the response status and body as
