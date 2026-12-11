@@ -1,7 +1,7 @@
 {
   "name": "qa",
   "displayName": "QA agent",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Verifies that fixes and features work on a live product, and reproduces reported bugs: it drives the product, has a separate agent judge the evidence, and posts a verdict on the ticket. It never changes product code.",
   "author": {
     "name": "weekendgoals"

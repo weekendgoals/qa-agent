@@ -130,6 +130,25 @@ their rules are at the top of `ROOT/scripts/plan-check.mjs`.
   the tracker keeps one) outranks your own reading of the description. Use its steps.
 - Each claim is something a page, a response or a log line can show. "Works
   correctly" is not a claim.
+- Before keeping a claim, name the field, text or status in the evidence
+  that would decide it. A claim about something the product never shows
+  (who is staff, who holds a grant, why a rule chose what it chose) can only
+  be judged "could not be told", and that makes the verdict INCONCLUSIVE
+  however well the fix works. Say instead what the product does show: the
+  people a list offers, an id that must be missing from it, a write that
+  must succeed or be refused with a given code. The fix's own rule (its code
+  and tests) tells you what that is. What the product never shows goes in
+  `notCovered`. A check asking whether the people an assignee list offered
+  were "staff without a grant", which no response says, comes back
+  INCONCLUSIVE on a working fix.
+- When the fix changes what may be written (who may own a record, what may
+  be saved, what is refused), check the write, not only the list or page
+  that offers it: one request that must succeed and, where the fix refuses
+  something, one that must be refused. Do it on the standing setup or the
+  run's own data, and put back what the run changed (a regression check that
+  the thing reads as before is a good place for it). A write that would send
+  e-mail, file something that cannot be removed, or break the profile's
+  rules stays in `notCovered`.
 - `reloadSensitive` is true when the bug only shows on a page that has not
   been reloaded; the driver then never reloads once it is there.
 - A ticket with no checkable claim gets no invented one: INCONCLUSIVE,
