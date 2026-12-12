@@ -25,6 +25,16 @@ written into a product repository.
   cookies or customer data.
 - **One run per ticket.** If `<scratch>/qa-agent/` holds a run for this
   ticket with no `done` file that is under an hour old, stop and say so.
+- **One driver at a time.** A session that verifies several tickets takes
+  them one after another: it finishes a ticket (drive, judge, verdict, write)
+  before it spawns the next ticket's driver, and it runs no setup adapter and
+  no driver while a driver is out. That holds for read-only drives too, and
+  for a driver started in the background: it is out until its report
+  arrives, so wait for that report, and do not fill the time by starting
+  another. Two drivers at once are two sessions of the same test account in
+  the same place, which a run's rules may forbid (the schedule template
+  allows one session on the target), and their model-backed steps run side
+  by side.
 - **Never claim more than the evidence.** If the broken state was never
   reached, the answer is INCONCLUSIVE, not a pass.
 
@@ -271,7 +281,8 @@ So, before the driver:
 Spawn one `qa:qa-driver` with: `plan.json`, the profile's sections on
 the target, the accounts and the off-limits list, and `<run>/evidence/` to
 write into. Do not give it the ticket's comments, the fix's diff, or what
-you expect it to find.
+you expect it to find. Spawn it only when no other driver is out, and wait
+for its report before anything else signs in to the target (rules above).
 
 It returns which steps it reached and the evidence files. If a precondition
 was blocked, or a request was answered with a status the plan did not
