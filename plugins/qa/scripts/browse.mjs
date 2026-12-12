@@ -43,10 +43,13 @@
 // fills a secret ("env") signs in, so it is refused without a "signOut".
 // Every value of an environment variable a step names, and of each name in
 // QA_AGENT_SECRET_KEYS (comma-separated), is replaced by <NAME> in what is saved.
+// Nothing saved is overwritten: when a save or a blocked step would write a
+// file that is already there (a journey run again), the earlier files of that
+// id move to earlier/<k>/ in the evidence folder first, and steps.md says so.
 // Playwright is loaded from QA_BROWSER_DIR (default /opt/qa-browser, where the
 // cloud environment's setup script installs it), else from the usual places.
 
-import { appendFileSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -102,6 +105,20 @@ function locate(page, t) {
 
 const describe = (t) => JSON.stringify(t)
 
+// Moves the files of one save (or one blocked step) that an earlier journey
+// wrote into earlier/<k>/, so a journey run again never overwrites evidence.
+export function keepEarlier(out, id, log) {
+  const names = ['page.md', 'page.png', 'dialogs.md', 'console.md', 'md', 'png']
+    .map((end) => (end.includes('.') ? `${id}-${end}` : `${id}.${end}`))
+    .filter((name) => existsSync(join(out, name)))
+  if (!names.length) return
+  let k = 1
+  while (existsSync(join(out, 'earlier', String(k)))) k += 1
+  mkdirSync(join(out, 'earlier', String(k)), { recursive: true })
+  for (const name of names) renameSync(join(out, name), join(out, 'earlier', String(k), name))
+  log(`kept the earlier ${names.join(', ')} in earlier/${k}/`)
+}
+
 async function act(page, step, label, out, log, dialogs, consoleLines) {
   const n = label
   if (step.goto) { const r = await page.goto(step.goto, { waitUntil: 'networkidle' }); log(`${n}. open ${step.goto} (${r?.status() ?? 'no response'})`) }
@@ -124,6 +141,7 @@ async function act(page, step, label, out, log, dialogs, consoleLines) {
   else if (step.scrollTo) { await locate(page, step.scrollTo).first().scrollIntoViewIfNeeded(); log(`${n}. scroll to ${describe(step.scrollTo)}`) }
   else if (step.save) {
     const id = step.save
+    keepEarlier(out, id, log)
     writeFileSync(join(out, `${id}-page.md`), scrub(`# ${id}: ${page.url()}\n\n${await page.locator('body').ariaSnapshot()}\n`))
     await page.screenshot({ path: join(out, `${id}-page.png`), fullPage: step.fullPage ?? true })
     if (dialogs.length) writeFileSync(join(out, `${id}-dialogs.md`), scrub(dialogs.join('\n') + '\n'))
@@ -182,6 +200,7 @@ export async function runJourney(journey, out, chromium) {
   } catch (error) {
     const name = `blocked-step-${n}`
     try {
+      keepEarlier(out, name, log)
       writeFileSync(join(out, `${name}.md`), scrub(`# Blocked at step ${n}: ${page.url()}\n\n${error.message}\n\n${await page.locator('body').ariaSnapshot()}\n`))
       await page.screenshot({ path: join(out, `${name}.png`), fullPage: true })
     } catch {}
