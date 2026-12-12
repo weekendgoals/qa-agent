@@ -29,9 +29,9 @@ written into a product repository.
   them one after another: it finishes a ticket (drive, judge, verdict, write)
   before it spawns the next ticket's driver, and it runs no setup adapter and
   no driver while a driver is out. That holds for read-only drives too, and
-  for a driver started in the background: it is out until its report
-  arrives, so wait for that report, and do not fill the time by starting
-  another. Two drivers at once are two sessions of the same test account in
+  for a driver started in the background: it is out until its report, or
+  the notice that it stopped, arrives (step 6), so wait for that, and do not
+  fill the time by starting another. Two drivers at once are two sessions of the same test account in
   the same place, which a run's rules may forbid (the schedule template
   allows one session on the target), and their model-backed steps run side
   by side.
@@ -289,6 +289,15 @@ was blocked, or a request was answered with a status the plan did not
 expect, re-plan once from what it saw (and run the plan check again) and
 send it again; a second block is INCONCLUSIVE. Never pass the evidence of
 an unexpected answer to the judge as if the check had been made.
+
+A driver that stops without a report has still stopped: the notice that it
+finished, failed or was stopped is what ends the wait. The ticket is
+INCONCLUSIVE ("the driver returned no report"), its evidence is not judged,
+and the next ticket may start. If the run has a time limit (a schedule's
+stop) and it comes while a driver is out, stop the driver (TaskStop, or the
+session's own way to stop a background agent), wait for the notice that it
+stopped, post nothing for that ticket, and start no other driver; the
+summary says that its session may still be signed in.
 
 ## 7. Judge
 
